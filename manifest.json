@@ -1,0 +1,20 @@
+{
+  "name": "OnPress — Figma to WordPress",
+  "id": "",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic",
+  "networkAccess": {
+    "allowedDomains": ["https://www.0nmcp.com", "https://0nmcp.com"],
+    "reasoning": "Sends extracted design data to 0nMCP for WordPress theme/plugin generation"
+  },
+  "menu": [
+    { "name": "Generate WordPress Theme", "command": "generate-theme" },
+    { "name": "Generate WordPress Plugin", "command": "generate-plugin" },
+    { "separator": true },
+    { "name": "Extract Design Tokens", "command": "extract-tokens" },
+    { "name": "Preview", "command": "preview" }
+  ]
+}

@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #0A0E17;
+    color: #E8E8E8;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #1a1f2e;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #7ed957, #5cb83a);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; color: #0A0E17;
+  }
+  .header-text h1 {
+    font-size: 16px; font-weight: 800; color: #fff;
+    line-height: 1.2;
+  }
+  .header-text h1 span { color: #7ed957; }
+  .header-text p {
+    font-size: 11px; color: #666; margin-top: 2px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid #1a1f2e;
+    padding: 0 24px;
+  }
+  .tab {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: #999; }
+  .tab.active {
+    color: #7ed957;
+    border-bottom-color: #7ed957;
+  }
+
+  /* ── Content ── */
+  .content {
+    padding: 20px 24px;
+    overflow-y: auto;
+    max-height: calc(680px - 140px);
+  }
+
+  /* ── Mode Selector ── */
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .mode-card {
+    border: 2px solid #1a1f2e;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .mode-card:hover { border-color: #333; }
+  .mode-card.selected { border-color: #7ed957; background: rgba(126, 217, 87, 0.05); }
+  .mode-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .mode-card h3 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .mode-card p { font-size: 10px; color: #666; line-height: 1.4; }
+  .mode-card .badge {
+    display: inline-block;
+    font-size: 8px; font-weight: 800;
+    padding: 2px 6px; border-radius: 4px;
+    margin-top: 6px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mode-card .badge.theme-badge { background: #7ed95720; color: #7ed957; }
+  .mode-card .badge.plugin-badge { background: #a78bfa20; color: #a78bfa; }
+
+  /* ── Settings ── */
+  .settings-group {
+    margin-bottom: 16px;
+  }
+  .settings-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .settings-group input,
+  .settings-group select {
+    width: 100%;
+    padding: 10px 12px;
+    background: #111622;
+    border: 1px solid #1a1f2e;
+    border-radius: 8px;
+    color: #E8E8E8;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  .settings-group input:focus,
+  .settings-group select:focus {
+    border-color: #7ed957;
+  }
+  .settings-group select option { background: #111622; }
+
+  .checkbox-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: #7ed957;
+  }
+  .checkbox-row span { font-size: 12px; color: #bbb; }
+
+  /* ── Status ── */
+  .status-bar {
+    padding: 12px 24px;
+    border-top: 1px solid #1a1f2e;
+    font-size: 11px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-bar .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #333;
+  }
+  .status-bar .dot.active { background: #7ed957; animation: pulse 1.5s infinite; }
+  .status-bar .dot.error { background: #ef4444; }
+  .status-bar .dot.done { background: #7ed957; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #7ed957, #5cb83a);
+    color: #0A0E17;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(126, 217, 87, 0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary {
+    background: #1a1f2e;
+    color: #bbb;
+  }
+  .btn-secondary:hover { background: #242938; color: #fff; }
+
+  /* ── Preview Panel ── */
+  .preview-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: #111622;
+    border: 1px solid #1a1f2e;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-card .value {
+    font-size: 22px;
+    font-weight: 900;
+    font-family: 'JetBrains Mono', monospace;
+    color: #7ed957;
+    line-height: 1;
+  }
+  .stat-card .label {
+    font-size: 9px;
+    color: #666;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── Token Preview ── */
+  .token-group {
+    margin-bottom: 16px;
+  }
+  .token-group h4 {
+    font-size: 11px; font-weight: 700; color: #888;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .token-group h4 .count {
+    background: #1a1f2e;
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 10px; color: #666;
+  }
+  .color-swatches {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .color-swatch {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    border: 1px solid #1a1f2e;
+    cursor: pointer;
+    position: relative;
+  }
+  .color-swatch:hover::after {
+    content: attr(data-name);
+    position: absolute;
+    bottom: -20px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px; color: #888;
+    white-space: nowrap;
+    background: #111622;
+    padding: 2px 6px;
+    border-radius: 3px;
+    z-index: 10;
+  }
+  .font-list {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .font-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+    background: #111622;
+    border: 1px solid #1a1f2e;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+  .font-item .name { color: #bbb; }
+  .font-item .detail { color: #666; font-family: monospace; font-size: 10px; }
+
+  /* ── Progress ── */
+  .progress-container { margin: 16px 0; }
+  .progress-bar {
+    height: 6px;
+    background: #1a1f2e;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7ed957, #5cb83a);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 11px; color: #666;
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* ── Output ── */
+  .output-section {
+    display: none;
+  }
+  .output-section.visible { display: block; }
+  .file-list {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .file-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px;
+    background: #111622;
+    border: 1px solid #1a1f2e;
+    border-radius: 8px;
+  }
+  .file-item .name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: #bbb;
+  }
+  .file-item .size {
+    font-size: 10px; color: #666;
+  }
+
+  /* Hidden sections */
+  .section { display: none; }
+  .section.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-logo">0n</div>
+  <div class="header-text">
+    <h1><span>On</span>Press</h1>
+    <p>Figma to WordPress — Theme & Plugin Generator</p>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" data-tab="generate" onclick="switchTab('generate')">Generate</div>
+  <div class="tab" data-tab="tokens" onclick="switchTab('tokens')">Tokens</div>
+  <div class="tab" data-tab="output" onclick="switchTab('output')">Output</div>
+</div>
+
+<!-- Generate Tab -->
+<div class="content">
+  <div class="section active" id="section-generate">
+
+    <!-- Mode Selection -->
+    <div class="mode-cards">
+      <div class="mode-card selected" id="mode-theme" onclick="selectMode('theme')">
+        <div class="icon">🎨</div>
+        <h3>WordPress Theme</h3>
+        <p>Full theme with templates, styles, block patterns</p>
+        <span class="badge theme-badge">Theme</span>
+      </div>
+      <div class="mode-card" id="mode-plugin" onclick="selectMode('plugin')">
+        <div class="icon">🧩</div>
+        <h3>WordPress Plugin</h3>
+        <p>Custom blocks, shortcodes, settings, widgets</p>
+        <span class="badge plugin-badge">First Ever</span>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings-group">
+      <label>Project Name</label>
+      <input type="text" id="project-name" placeholder="my-theme" />
+    </div>
+
+    <div class="settings-group">
+      <label>Text Domain / Slug</label>
+      <input type="text" id="text-domain" placeholder="my-theme" />
+    </div>
+
+    <div class="settings-group" id="theme-settings">
+      <label>Theme Features</label>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-gutenberg" checked />
+        <span>Gutenberg Block Patterns</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-customizer" checked />
+        <span>Customizer Controls (colors, fonts)</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-templates" checked />
+        <span>Page Templates (Home, About, Contact, Blog)</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-woocommerce" />
+        <span>WooCommerce Support</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-responsive" checked />
+        <span>Responsive Breakpoints</span>
+      </div>
+    </div>
+
+    <div class="settings-group" id="plugin-settings" style="display:none">
+      <label>Plugin Features</label>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-blocks" checked />
+        <span>Custom Gutenberg Blocks</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-shortcodes" checked />
+        <span>Shortcodes</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-settings-page" checked />
+        <span>Admin Settings Page</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-widgets" />
+        <span>Sidebar Widgets</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="opt-rest-api" checked />
+        <span>REST API Endpoints</span>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <label>Page Builder Compatibility</label>
+      <select id="builder-compat">
+        <option value="gutenberg">Gutenberg (default)</option>
+        <option value="beaver-builder">Beaver Builder</option>
+        <option value="elementor">Elementor</option>
+        <option value="all">All Builders</option>
+      </select>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-container" id="progress" style="display:none">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-label" id="progress-label">Extracting design...</div>
+    </div>
+
+    <!-- Action Button -->
+    <button class="btn btn-primary" id="btn-generate" onclick="startGeneration()">
+      Extract & Generate
+    </button>
+    <button class="btn btn-secondary" onclick="parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*')">
+      Close
+    </button>
+  </div>
+
+  <!-- Tokens Tab -->
+  <div class="section" id="section-tokens">
+    <div class="preview-stats" id="token-stats" style="display:none">
+      <div class="stat-card">
+        <div class="value" id="stat-colors">0</div>
+        <div class="label">Colors</div>
+      </div>
+      <div class="stat-card">
+        <div class="value" id="stat-fonts">0</div>
+        <div class="label">Fonts</div>
+      </div>
+      <div class="stat-card">
+        <div class="value" id="stat-components">0</div>
+        <div class="label">Components</div>
+      </div>
+    </div>
+
+    <div id="token-content">
+      <p style="color:#666; font-size:12px; text-align:center; padding:40px 0;">
+        Click "Extract & Generate" to scan design tokens.
+      </p>
+    </div>
+  </div>
+
+  <!-- Output Tab -->
+  <div class="section" id="section-output">
+    <div id="output-content">
+      <p style="color:#666; font-size:12px; text-align:center; padding:40px 0;">
+        No output yet. Generate a theme or plugin first.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <div class="dot" id="status-dot"></div>
+  <span id="status-text">Ready</span>
+</div>
+
+<script>
+  // ── State ──
+  let mode = 'theme';
+  let designSystem = null;
+  let generatedFiles = null;
+  let imageQueue = [];
+  let collectedImages = {};
+
+  // ── Tab Switching ──
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+    document.getElementById(`section-${tab}`).classList.add('active');
+  }
+
+  // ── Mode Selection ──
+  function selectMode(m) {
+    mode = m;
+    document.getElementById('mode-theme').classList.toggle('selected', m === 'theme');
+    document.getElementById('mode-plugin').classList.toggle('selected', m === 'plugin');
+    document.getElementById('theme-settings').style.display = m === 'theme' ? 'block' : 'none';
+    document.getElementById('plugin-settings').style.display = m === 'plugin' ? 'block' : 'none';
+
+    // Update slug placeholder
+    document.getElementById('project-name').placeholder = m === 'theme' ? 'my-theme' : 'my-plugin';
+    document.getElementById('text-domain').placeholder = m === 'theme' ? 'my-theme' : 'my-plugin';
+  }
+
+  // ── Status ──
+  function setStatus(text, state = 'active') {
+    document.getElementById('status-text').textContent = text;
+    const dot = document.getElementById('status-dot');
+    dot.className = 'dot';
+    if (state) dot.classList.add(state);
+  }
+
+  function setProgress(percent, label) {
+    document.getElementById('progress').style.display = 'block';
+    document.getElementById('progress-fill').style.width = percent + '%';
+    document.getElementById('progress-label').textContent = label;
+  }
+
+  // ── Generation ──
+  function startGeneration() {
+    const btn = document.getElementById('btn-generate');
+    btn.disabled = true;
+    btn.textContent = 'Extracting...';
+    setStatus('Scanning Figma document...', 'active');
+    setProgress(10, 'Extracting design tokens...');
+
+    // Ask the sandbox to extract
+    parent.postMessage({ pluginMessage: { type: 'extract' } }, '*');
+  }
+
+  // ── WordPress Theme Generator ──
+  function generateTheme(ds) {
+    const slug = document.getElementById('text-domain').value || document.getElementById('project-name').value || 'onpress-theme';
+    const name = document.getElementById('project-name').value || 'OnPress Theme';
+    const files = {};
+
+    // ── style.css ──
+    const cssVars = ds.colors.map(c => `  --${slugify(c.name)}: ${c.value.hex};`).join('\n');
+    const fontFamilies = [...new Set(ds.typography.map(t => t.value.fontFamily))];
+    const fontImports = fontFamilies.map(f => `@import url('https://fonts.googleapis.com/css2?family=${f.replace(/ /g, '+')}:wght@300;400;500;600;700;800;900&display=swap');`).join('\n');
+
+    files['style.css'] = `/*
+Theme Name: ${name}
+Theme URI: https://0nmcp.com/onpress
+Author: Generated by OnPress
+Author URI: https://0nmcp.com
+Description: WordPress theme generated from Figma design by OnPress — the world's first Figma to WordPress converter.
+Version: 1.0.0
+License: GPL v2 or later
+Text Domain: ${slug}
+Tags: custom-colors, custom-fonts, custom-logo, editor-style, block-patterns, full-site-editing
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+*/
+
+${fontImports}
+
+:root {
+${cssVars}
+  --font-primary: '${fontFamilies[0] || 'Inter'}', system-ui, sans-serif;
+  --font-secondary: '${fontFamilies[1] || fontFamilies[0] || 'Inter'}', system-ui, sans-serif;
+${ds.spacing.map(s => `  --spacing-${s.value}: ${s.value}px;`).join('\n')}
+${ds.radii.map(r => `  --radius-${r.value}: ${r.value}px;`).join('\n')}
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  color: #333;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--${slugify(ds.colors[0]?.name || 'primary')}); text-decoration: none; }
+a:hover { opacity: 0.85; }
+
+/* ── Typography ── */
+${ds.typography.map(t => {
+  const selector = guessTypographySelector(t.name);
+  return `${selector} {
+  font-family: '${t.value.fontFamily}', sans-serif;
+  font-size: ${t.value.fontSize}px;
+  font-weight: ${fontWeightToNumber(t.value.fontWeight)};
+  ${t.value.lineHeight?.unit === 'PIXELS' ? `line-height: ${t.value.lineHeight.value}px;` : t.value.lineHeight?.unit === 'PERCENT' ? `line-height: ${t.value.lineHeight.value}%;` : 'line-height: 1.4;'}
+  ${t.value.letterSpacing?.value ? `letter-spacing: ${t.value.letterSpacing.value}${t.value.letterSpacing.unit === 'PERCENT' ? 'em' : 'px'};` : ''}
+}`;
+}).join('\n\n')}
+
+/* ── Container ── */
+.container, .wp-block-group__inner-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ── Buttons ── */
+.wp-block-button__link, .btn, button[type="submit"] {
+  display: inline-block;
+  padding: 12px 28px;
+  background: var(--${slugify(ds.colors[0]?.name || 'primary')});
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-${ds.radii[0]?.value || 8});
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.wp-block-button__link:hover, .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* ── Effects ── */
+${ds.effects.map(e => {
+  const shadow = e.value.find(v => v.type === 'DROP_SHADOW');
+  if (shadow) {
+    return `.shadow-${slugify(e.name)} { box-shadow: ${shadow.offset?.x || 0}px ${shadow.offset?.y || 4}px ${shadow.radius}px ${shadow.spread || 0}px ${shadow.color || 'rgba(0,0,0,0.1)'}; }`;
+  }
+  return '';
+}).filter(Boolean).join('\n')}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  body { font-size: 15px; }
+  .container { padding: 0 16px; }
+  h1, .wp-block-heading:where(h1) { font-size: 28px !important; }
+  h2, .wp-block-heading:where(h2) { font-size: 22px !important; }
+}
+`;
+
+    // ── functions.php ──
+    files['functions.php'] = `<?php
+/**
+ * ${name} — Generated by OnPress (Figma to WordPress)
+ * https://0nmcp.com/onpress
+ *
+ * @package ${slug}
+ */
+
+defined('ABSPATH') || exit;
+
+define('${slug.toUpperCase().replace(/-/g, '_')}_VERSION', '1.0.0');
+
+/**
+ * Theme Setup
+ */
+function ${slug.replace(/-/g, '_')}_setup() {
+    // Title tag support
+    add_theme_support('title-tag');
+
+    // Post thumbnails
+    add_theme_support('post-thumbnails');
+
+    // HTML5 markup
+    add_theme_support('html5', ['search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script']);
+
+    // Custom logo
+    add_theme_support('custom-logo', [
+        'height'      => 100,
+        'width'       => 350,
+        'flex-height' => true,
+        'flex-width'  => true,
+    ]);
+
+    // Block editor
+    add_theme_support('wp-block-styles');
+    add_theme_support('align-wide');
+    add_theme_support('responsive-embeds');
+    add_theme_support('editor-styles');
+    add_editor_style('style.css');
+
+    // Custom colors from Figma
+    add_theme_support('editor-color-palette', [
+${ds.colors.map(c => `        [
+            'name'  => '${c.name}',
+            'slug'  => '${slugify(c.name)}',
+            'color' => '${c.value.hex}',
+        ],`).join('\n')}
+    ]);
+
+    // Navigation menus
+    register_nav_menus([
+        'primary'   => __('Primary Menu', '${slug}'),
+        'footer'    => __('Footer Menu', '${slug}'),
+    ]);
+}
+add_action('after_setup_theme', '${slug.replace(/-/g, '_')}_setup');
+
+/**
+ * Enqueue styles and scripts
+ */
+function ${slug.replace(/-/g, '_')}_scripts() {
+    wp_enqueue_style('${slug}-style', get_stylesheet_uri(), [], ${slug.toUpperCase().replace(/-/g, '_')}_VERSION);
+${fontFamilies.length > 0 ? `
+    // Google Fonts from Figma
+    wp_enqueue_style('${slug}-fonts',
+        'https://fonts.googleapis.com/css2?${fontFamilies.map(f => `family=${f.replace(/ /g, '+')}:wght@300;400;500;600;700;800;900`).join('&')}&display=swap',
+        [], null
+    );` : ''}
+}
+add_action('wp_enqueue_scripts', '${slug.replace(/-/g, '_')}_scripts');
+
+/**
+ * Register block patterns from Figma components
+ */
+function ${slug.replace(/-/g, '_')}_block_patterns() {
+    register_block_pattern_category('${slug}', [
+        'label' => __('${name}', '${slug}'),
+    ]);
+${ds.components.slice(0, 20).map(comp => `
+    register_block_pattern('${slug}/${slugify(comp.name)}', [
+        'title'       => __('${comp.name}', '${slug}'),
+        'description' => __('Generated from Figma component: ${comp.name}', '${slug}'),
+        'categories'  => ['${slug}'],
+        'content'     => '', // Populated by OnPress converter
+    ]);`).join('\n')}
+}
+add_action('init', '${slug.replace(/-/g, '_')}_block_patterns');
+
+/**
+ * Customizer — expose Figma design tokens
+ */
+function ${slug.replace(/-/g, '_')}_customizer($wp_customize) {
+    // Colors Section
+    $wp_customize->add_section('${slug}_colors', [
+        'title'    => __('Theme Colors', '${slug}'),
+        'priority' => 30,
+    ]);
+
+${ds.colors.slice(0, 10).map((c, i) => `
+    $wp_customize->add_setting('${slug}_color_${slugify(c.name)}', ['default' => '${c.value.hex}', 'sanitize_callback' => 'sanitize_hex_color']);
+    $wp_customize->add_control(new WP_Customize_Color_Control($wp_customize, '${slug}_color_${slugify(c.name)}', [
+        'label'   => __('${c.name}', '${slug}'),
+        'section' => '${slug}_colors',
+    ]));`).join('\n')}
+}
+add_action('customize_register', '${slug.replace(/-/g, '_')}_customizer');
+
+/**
+ * Output customizer CSS
+ */
+function ${slug.replace(/-/g, '_')}_customizer_css() {
+    $css = '<style>:root{';
+${ds.colors.slice(0, 10).map(c => `    $css .= '--${slugify(c.name)}:' . get_theme_mod('${slug}_color_${slugify(c.name)}', '${c.value.hex}') . ';';`).join('\n')}
+    $css .= '}</style>';
+    echo $css;
+}
+add_action('wp_head', '${slug.replace(/-/g, '_')}_customizer_css');
+
+/**
+ * Widget areas
+ */
+function ${slug.replace(/-/g, '_')}_widgets() {
+    register_sidebar([
+        'name'          => __('Sidebar', '${slug}'),
+        'id'            => 'sidebar-1',
+        'before_widget' => '<div class="widget %2$s">',
+        'after_widget'  => '</div>',
+        'before_title'  => '<h3 class="widget-title">',
+        'after_title'   => '</h3>',
+    ]);
+    register_sidebar([
+        'name'          => __('Footer', '${slug}'),
+        'id'            => 'footer-1',
+        'before_widget' => '<div class="footer-widget %2$s">',
+        'after_widget'  => '</div>',
+        'before_title'  => '<h4 class="footer-widget-title">',
+        'after_title'   => '</h4>',
+    ]);
+}
+add_action('widgets_init', '${slug.replace(/-/g, '_')}_widgets');
+`;
+
+    // ── index.php ──
+    files['index.php'] = `<?php get_header(); ?>
+
+<main id="primary" class="site-main container">
+    <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
+        <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+            <?php if (has_post_thumbnail()) : ?>
+                <div class="post-thumbnail"><?php the_post_thumbnail('large'); ?></div>
+            <?php endif; ?>
+            <h2 class="entry-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+            <div class="entry-excerpt"><?php the_excerpt(); ?></div>
+        </article>
+    <?php endwhile; the_posts_navigation(); else : ?>
+        <p><?php esc_html_e('No posts found.', '${slug}'); ?></p>
+    <?php endif; ?>
+</main>
+
+<?php get_sidebar(); get_footer(); ?>
+`;
+
+    // ── header.php ──
+    files['header.php'] = `<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+    <meta charset="<?php bloginfo('charset'); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+
+<header id="masthead" class="site-header">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; padding:20px;">
+        <div class="site-branding">
+            <?php if (has_custom_logo()) : the_custom_logo(); else : ?>
+                <a href="<?php echo esc_url(home_url('/')); ?>" style="font-size:24px; font-weight:800; color:var(--${slugify(ds.colors[0]?.name || 'primary')});">
+                    <?php bloginfo('name'); ?>
+                </a>
+            <?php endif; ?>
+        </div>
+        <nav id="site-navigation" class="main-navigation">
+            <?php wp_nav_menu(['theme_location' => 'primary', 'menu_class' => 'primary-menu', 'container' => false]); ?>
+        </nav>
+    </div>
+</header>
+`;
+
+    // ── footer.php ──
+    files['footer.php'] = `<footer id="colophon" class="site-footer" style="background:#111; color:#999; padding:40px 0; margin-top:60px;">
+    <div class="container">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:30px;">
+            <?php if (is_active_sidebar('footer-1')) : dynamic_sidebar('footer-1'); endif; ?>
+        </div>
+        <div style="text-align:center; margin-top:30px; padding-top:20px; border-top:1px solid #222; font-size:13px;">
+            &copy; <?php echo date('Y'); ?> <?php bloginfo('name'); ?>. All rights reserved.
+        </div>
+    </div>
+</footer>
+
+<?php wp_footer(); ?>
+</body>
+</html>
+`;
+
+    // ── sidebar.php ──
+    files['sidebar.php'] = `<?php if (is_active_sidebar('sidebar-1')) : ?>
+<aside id="secondary" class="widget-area">
+    <?php dynamic_sidebar('sidebar-1'); ?>
+</aside>
+<?php endif; ?>
+`;
+
+    // ── single.php ──
+    files['single.php'] = `<?php get_header(); ?>
+
+<main class="container" style="max-width:800px; margin:40px auto;">
+    <?php while (have_posts()) : the_post(); ?>
+        <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+            <?php if (has_post_thumbnail()) : ?>
+                <div class="post-thumbnail" style="margin-bottom:24px; border-radius:var(--radius-${ds.radii[0]?.value || 8}); overflow:hidden;">
+                    <?php the_post_thumbnail('large'); ?>
+                </div>
+            <?php endif; ?>
+            <h1 class="entry-title"><?php the_title(); ?></h1>
+            <div class="entry-meta" style="color:#888; font-size:14px; margin:12px 0 24px;">
+                <?php echo get_the_date(); ?> &bull; <?php the_author(); ?>
+            </div>
+            <div class="entry-content"><?php the_content(); ?></div>
+        </article>
+        <?php comments_template(); ?>
+    <?php endwhile; ?>
+</main>
+
+<?php get_footer(); ?>
+`;
+
+    // ── page.php ──
+    files['page.php'] = `<?php get_header(); ?>
+
+<main class="container" style="padding:40px 20px;">
+    <?php while (have_posts()) : the_post(); ?>
+        <article <?php post_class(); ?>>
+            <h1 class="entry-title"><?php the_title(); ?></h1>
+            <div class="entry-content"><?php the_content(); ?></div>
+        </article>
+    <?php endwhile; ?>
+</main>
+
+<?php get_footer(); ?>
+`;
+
+    // ── screenshot placeholder ──
+    files['screenshot.txt'] = 'Replace this file with a 1200x900 screenshot.png of your theme.';
+
+    return files;
+  }
+
+  // ── WordPress Plugin Generator ──
+  function generatePlugin(ds) {
+    const slug = document.getElementById('text-domain').value || document.getElementById('project-name').value || 'onpress-plugin';
+    const name = document.getElementById('project-name').value || 'OnPress Plugin';
+    const prefix = slug.replace(/-/g, '_');
+    const files = {};
+
+    // ── Main plugin file ──
+    files[`${slug}.php`] = `<?php
+/**
+ * Plugin Name: ${name}
+ * Plugin URI: https://0nmcp.com/onpress
+ * Description: Custom WordPress plugin generated from Figma design by OnPress. Includes custom Gutenberg blocks, shortcodes, and design tokens.
+ * Version: 1.0.0
+ * Author: Generated by OnPress
+ * Author URI: https://0nmcp.com
+ * License: GPL v2 or later
+ * Text Domain: ${slug}
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ */
+
+defined('ABSPATH') || exit;
+
+define('${prefix.toUpperCase()}_VERSION', '1.0.0');
+define('${prefix.toUpperCase()}_PATH', plugin_dir_path(__FILE__));
+define('${prefix.toUpperCase()}_URL', plugin_dir_url(__FILE__));
+
+class ${pascalCase(slug)} {
+
+    public function __construct() {
+        add_action('init', [$this, 'register_blocks']);
+        add_action('init', [$this, 'register_shortcodes']);
+        add_action('wp_enqueue_scripts', [$this, 'enqueue_styles']);
+        add_action('admin_menu', [$this, 'add_settings_page']);
+        add_action('admin_init', [$this, 'register_settings']);
+        add_action('rest_api_init', [$this, 'register_rest_routes']);
+    }
+
+    /**
+     * Enqueue plugin styles (design tokens from Figma)
+     */
+    public function enqueue_styles() {
+        wp_enqueue_style('${slug}-styles', ${prefix.toUpperCase()}_URL . 'assets/style.css', [], ${prefix.toUpperCase()}_VERSION);
+    }
+
+    /**
+     * Register custom Gutenberg blocks from Figma components
+     */
+    public function register_blocks() {
+${ds.components.slice(0, 10).map(comp => {
+  const blockSlug = slugify(comp.name);
+  return `
+        // Block: ${comp.name}
+        register_block_type('${slug}/${blockSlug}', [
+            'editor_script' => '${slug}-editor',
+            'style'         => '${slug}-styles',
+            'render_callback' => function($attributes) {
+                ob_start();
+                include ${prefix.toUpperCase()}_PATH . 'blocks/${blockSlug}/render.php';
+                return ob_get_clean();
+            },
+        ]);`;
+}).join('\n')}
+    }
+
+    /**
+     * Register shortcodes from Figma components
+     */
+    public function register_shortcodes() {
+${ds.components.slice(0, 10).map(comp => {
+  const shortcode = slugify(comp.name).replace(/-/g, '_');
+  return `        add_shortcode('${shortcode}', [$this, 'shortcode_${shortcode}']);`;
+}).join('\n')}
+    }
+
+${ds.components.slice(0, 10).map(comp => {
+  const shortcode = slugify(comp.name).replace(/-/g, '_');
+  return `
+    public function shortcode_${shortcode}($atts) {
+        $atts = shortcode_atts(['class' => ''], $atts, '${shortcode}');
+        ob_start();
+        include ${prefix.toUpperCase()}_PATH . 'blocks/${slugify(comp.name)}/render.php';
+        return ob_get_clean();
+    }`;
+}).join('\n')}
+
+    /**
+     * Admin settings page
+     */
+    public function add_settings_page() {
+        add_options_page(
+            '${name} Settings',
+            '${name}',
+            'manage_options',
+            '${slug}-settings',
+            [$this, 'render_settings_page']
+        );
+    }
+
+    public function register_settings() {
+${ds.colors.slice(0, 8).map(c => `        register_setting('${slug}_options', '${prefix}_color_${slugify(c.name)}', ['default' => '${c.value.hex}']);`).join('\n')}
+    }
+
+    public function render_settings_page() {
+        include ${prefix.toUpperCase()}_PATH . 'admin/settings.php';
+    }
+
+    /**
+     * REST API endpoints
+     */
+    public function register_rest_routes() {
+        register_rest_route('${slug}/v1', '/tokens', [
+            'methods'  => 'GET',
+            'callback' => function() {
+                return [
+                    'colors'     => get_option('${prefix}_design_tokens', []),
+                    'typography' => [],
+                    'version'    => ${prefix.toUpperCase()}_VERSION,
+                ];
+            },
+            'permission_callback' => '__return_true',
+        ]);
+    }
+}
+
+new ${pascalCase(slug)}();
+`;
+
+    // ── Plugin CSS ──
+    const cssVars = ds.colors.map(c => `  --${slugify(c.name)}: ${c.value.hex};`).join('\n');
+    files['assets/style.css'] = `/* ${name} — Design Tokens from Figma */
+:root {
+${cssVars}
+}
+
+/* Component styles */
+${ds.components.slice(0, 10).map(comp => {
+  const cls = slugify(comp.name);
+  return `.${cls} {
+  ${comp.styles.fills[0]?.color ? `background: ${comp.styles.fills[0].color};` : ''}
+  ${typeof comp.styles.cornerRadius === 'number' && comp.styles.cornerRadius > 0 ? `border-radius: ${comp.styles.cornerRadius}px;` : ''}
+  ${comp.layout ? `display: flex; flex-direction: ${comp.layout.mode === 'VERTICAL' ? 'column' : 'row'}; gap: ${comp.layout.itemSpacing}px; padding: ${comp.layout.paddingTop}px ${comp.layout.paddingRight}px ${comp.layout.paddingBottom}px ${comp.layout.paddingLeft}px;` : ''}
+}`;
+}).join('\n\n')}
+`;
+
+    // ── Admin Settings Page ──
+    files['admin/settings.php'] = `<div class="wrap">
+    <h1><?php echo esc_html('${name} Settings'); ?></h1>
+    <p>Design tokens extracted from your Figma file. Customize colors below.</p>
+
+    <form method="post" action="options.php">
+        <?php settings_fields('${slug}_options'); ?>
+
+        <table class="form-table">
+${ds.colors.slice(0, 8).map(c => `            <tr>
+                <th scope="row"><label for="${prefix}_color_${slugify(c.name)}">${c.name}</label></th>
+                <td>
+                    <input type="color" id="${prefix}_color_${slugify(c.name)}" name="${prefix}_color_${slugify(c.name)}"
+                           value="<?php echo esc_attr(get_option('${prefix}_color_${slugify(c.name)}', '${c.value.hex}')); ?>" />
+                    <code><?php echo esc_html(get_option('${prefix}_color_${slugify(c.name)}', '${c.value.hex}')); ?></code>
+                </td>
+            </tr>`).join('\n')}
+        </table>
+
+        <?php submit_button(); ?>
+    </form>
+</div>
+`;
+
+    return files;
+  }
+
+  // ── Helpers ──
+  function slugify(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'default';
+  }
+
+  function pascalCase(str) {
+    return str.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+  }
+
+  function fontWeightToNumber(style) {
+    const map = { 'Thin': 100, 'ExtraLight': 200, 'Light': 300, 'Regular': 400, 'Medium': 500, 'SemiBold': 600, 'Semi Bold': 600, 'Bold': 700, 'ExtraBold': 800, 'Extra Bold': 800, 'Black': 900 };
+    return map[style] || 400;
+  }
+
+  function guessTypographySelector(name) {
+    const lower = name.toLowerCase();
+    if (lower.includes('h1') || lower.includes('heading 1') || lower.includes('display')) return 'h1, .wp-block-heading:where(h1)';
+    if (lower.includes('h2') || lower.includes('heading 2')) return 'h2, .wp-block-heading:where(h2)';
+    if (lower.includes('h3') || lower.includes('heading 3')) return 'h3, .wp-block-heading:where(h3)';
+    if (lower.includes('h4') || lower.includes('heading 4')) return 'h4, .wp-block-heading:where(h4)';
+    if (lower.includes('h5') || lower.includes('heading 5')) return 'h5';
+    if (lower.includes('h6') || lower.includes('heading 6')) return 'h6';
+    if (lower.includes('body') || lower.includes('paragraph')) return 'p, .wp-block-paragraph';
+    if (lower.includes('caption') || lower.includes('small')) return 'small, figcaption, .wp-block-image figcaption';
+    if (lower.includes('button') || lower.includes('cta')) return '.btn, .wp-block-button__link';
+    if (lower.includes('link')) return 'a';
+    return `.text-${slugify(name)}`;
+  }
+
+  function formatFileSize(content) {
+    const bytes = new Blob([content]).size;
+    if (bytes < 1024) return bytes + ' B';
+    return (bytes / 1024).toFixed(1) + ' KB';
+  }
+
+  // ── Message Handler ──
+  window.onmessage = (event) => {
+    const msg = event.data.pluginMessage;
+    if (!msg) return;
+
+    if (msg.type === 'init') {
+      if (msg.command === 'generate-plugin') selectMode('plugin');
+      if (msg.command === 'extract-tokens') {
+        startGeneration();
+      }
+    }
+
+    if (msg.type === 'status') {
+      setStatus(msg.message, 'active');
+    }
+
+    if (msg.type === 'design-system') {
+      designSystem = msg.payload;
+      setProgress(50, 'Design extracted. Generating WordPress files...');
+
+      // Update token stats
+      document.getElementById('stat-colors').textContent = designSystem.colors.length;
+      document.getElementById('stat-fonts').textContent = designSystem.typography.length;
+      document.getElementById('stat-components').textContent = designSystem.components.length;
+      document.getElementById('token-stats').style.display = 'grid';
+
+      // Render token previews
+      let tokenHTML = '';
+
+      if (designSystem.colors.length > 0) {
+        tokenHTML += `<div class="token-group"><h4>Colors <span class="count">${designSystem.colors.length}</span></h4><div class="color-swatches">`;
+        designSystem.colors.forEach(c => {
+          tokenHTML += `<div class="color-swatch" style="background:${c.value.hex}" data-name="${c.name}" title="${c.name}: ${c.value.hex}"></div>`;
+        });
+        tokenHTML += '</div></div>';
+      }
+
+      if (designSystem.typography.length > 0) {
+        tokenHTML += `<div class="token-group"><h4>Typography <span class="count">${designSystem.typography.length}</span></h4><div class="font-list">`;
+        designSystem.typography.forEach(t => {
+          tokenHTML += `<div class="font-item"><span class="name">${t.name}</span><span class="detail">${t.value.fontFamily} ${t.value.fontWeight} ${t.value.fontSize}px</span></div>`;
+        });
+        tokenHTML += '</div></div>';
+      }
+
+      if (designSystem.spacing.length > 0) {
+        tokenHTML += `<div class="token-group"><h4>Spacing <span class="count">${designSystem.spacing.length}</span></h4><div class="font-list">`;
+        designSystem.spacing.forEach(s => {
+          tokenHTML += `<div class="font-item"><span class="name">${s.name}</span><span class="detail">${s.value}px</span></div>`;
+        });
+        tokenHTML += '</div></div>';
+      }
+
+      document.getElementById('token-content').innerHTML = tokenHTML;
+
+      // Generate files
+      setProgress(70, 'Building WordPress files...');
+
+      setTimeout(() => {
+        if (mode === 'theme') {
+          generatedFiles = generateTheme(designSystem);
+        } else {
+          generatedFiles = generatePlugin(designSystem);
+        }
+
+        setProgress(90, 'Packaging...');
+
+        // Render output
+        let outputHTML = `<div style="margin-bottom:16px"><h3 style="font-size:14px; color:#7ed957; margin-bottom:4px;">${mode === 'theme' ? 'WordPress Theme' : 'WordPress Plugin'} Generated</h3><p style="font-size:11px; color:#666;">${Object.keys(generatedFiles).length} files ready for download</p></div>`;
+
+        outputHTML += '<div class="file-list">';
+        Object.entries(generatedFiles).forEach(([filename, content]) => {
+          outputHTML += `<div class="file-item"><span class="name">${filename}</span><span class="size">${formatFileSize(content)}</span></div>`;
+        });
+        outputHTML += '</div>';
+
+        outputHTML += `<button class="btn btn-primary" onclick="downloadZip()" style="margin-top:16px">Download ${mode === 'theme' ? 'Theme' : 'Plugin'} ZIP</button>`;
+        outputHTML += `<button class="btn btn-secondary" onclick="sendTo0nMCP()" style="margin-top:8px">Send to 0nMCP for Enhancement</button>`;
+
+        document.getElementById('output-content').innerHTML = outputHTML;
+
+        setProgress(100, 'Done!');
+        setStatus(`${mode === 'theme' ? 'Theme' : 'Plugin'} generated — ${Object.keys(generatedFiles).length} files`, 'done');
+
+        // Re-enable button
+        const btn = document.getElementById('btn-generate');
+        btn.disabled = false;
+        btn.textContent = 'Extract & Generate';
+
+        // Switch to output tab
+        switchTab('output');
+      }, 500);
+    }
+  };
+
+  // ── Minimal ZIP creator (no dependencies) ──
+  function createZip(files, rootDir) {
+    const encoder = new TextEncoder();
+    const entries = [];
+    let offset = 0;
+
+    // Build file entries
+    for (const [name, content] of Object.entries(files)) {
+      const path = rootDir + '/' + name;
+      const data = encoder.encode(content);
+      const pathBytes = encoder.encode(path);
+      const crc = crc32(data);
+      const now = new Date();
+      const time = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+      const date = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+      // Local file header (30 + name + data)
+      const header = new Uint8Array(30 + pathBytes.length);
+      const hv = new DataView(header.buffer);
+      hv.setUint32(0, 0x04034b50, true);  // signature
+      hv.setUint16(4, 20, true);           // version needed
+      hv.setUint16(6, 0, true);            // flags
+      hv.setUint16(8, 0, true);            // compression (store)
+      hv.setUint16(10, time, true);        // mod time
+      hv.setUint16(12, date, true);        // mod date
+      hv.setUint32(14, crc, true);         // crc32
+      hv.setUint32(18, data.length, true); // compressed size
+      hv.setUint32(22, data.length, true); // uncompressed size
+      hv.setUint16(26, pathBytes.length, true); // filename length
+      hv.setUint16(28, 0, true);           // extra length
+      header.set(pathBytes, 30);
+
+      entries.push({ header, data, pathBytes, crc, size: data.length, offset, time, date });
+      offset += header.length + data.length;
+    }
+
+    // Central directory
+    const cdEntries = [];
+    let cdSize = 0;
+    for (const e of entries) {
+      const cd = new Uint8Array(46 + e.pathBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);   // signature
+      cv.setUint16(4, 20, true);            // version made by
+      cv.setUint16(6, 20, true);            // version needed
+      cv.setUint16(8, 0, true);             // flags
+      cv.setUint16(10, 0, true);            // compression
+      cv.setUint16(12, e.time, true);
+      cv.setUint16(14, e.date, true);
+      cv.setUint32(16, e.crc, true);
+      cv.setUint32(20, e.size, true);
+      cv.setUint32(24, e.size, true);
+      cv.setUint16(28, e.pathBytes.length, true);
+      cv.setUint16(30, 0, true);            // extra length
+      cv.setUint16(32, 0, true);            // comment length
+      cv.setUint16(34, 0, true);            // disk start
+      cv.setUint16(36, 0, true);            // internal attrs
+      cv.setUint32(38, 0, true);            // external attrs
+      cv.setUint32(42, e.offset, true);     // local header offset
+      cd.set(e.pathBytes, 46);
+      cdEntries.push(cd);
+      cdSize += cd.length;
+    }
+
+    // End of central directory
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    // Combine everything
+    const totalSize = offset + cdSize + 22;
+    const zip = new Uint8Array(totalSize);
+    let pos = 0;
+    for (const e of entries) {
+      zip.set(e.header, pos); pos += e.header.length;
+      zip.set(e.data, pos); pos += e.data.length;
+    }
+    for (const cd of cdEntries) {
+      zip.set(cd, pos); pos += cd.length;
+    }
+    zip.set(eocd, pos);
+
+    return zip;
+  }
+
+  // CRC32 lookup table
+  const crc32Table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crc32Table[i] = c;
+  }
+  function crc32(data) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < data.length; i++) crc = crc32Table[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  // ── Download as ZIP ──
+  async function downloadZip() {
+    if (!generatedFiles) return;
+
+    const slug = document.getElementById('text-domain').value || document.getElementById('project-name').value || 'onpress-output';
+    const zipData = createZip(generatedFiles, slug);
+    const blob = new Blob([zipData], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    setStatus('ZIP downloaded! Upload to WordPress via Appearance → Themes or Plugins → Add New.', 'done');
+  }
+
+  // ── Send to 0nMCP for enhancement ──
+  async function sendTo0nMCP() {
+    if (!designSystem || !generatedFiles) return;
+    setStatus('Sending to 0nMCP...', 'active');
+
+    try {
+      const res = await fetch('https://www.0nmcp.com/api/onpress/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode,
+          designSystem,
+          files: generatedFiles,
+          slug: document.getElementById('text-domain').value || 'onpress-output',
+          name: document.getElementById('project-name').value || 'OnPress Output',
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.downloadUrl) {
+          window.open(data.downloadUrl);
+          setStatus('ZIP ready for download from 0nMCP!', 'done');
+        } else {
+          setStatus('Sent to 0nMCP — check your dashboard.', 'done');
+        }
+      } else {
+        setStatus('0nMCP API not available — use local download.', 'error');
+      }
+    } catch {
+      setStatus('Could not reach 0nMCP — use local download.', 'error');
+    }
+  }
+</script>
+</body>
+</html>

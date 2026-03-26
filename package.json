@@ -1,0 +1,16 @@
+{
+  "name": "onpress",
+  "version": "1.0.0",
+  "description": "OnPress — Figma to WordPress Theme & Plugin Generator. First-ever Figma to WordPress plugin converter.",
+  "author": "RocketOpp LLC",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc && echo 'Build complete'",
+    "watch": "tsc --watch",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.100.0",
+    "typescript": "^5.5.0"
+  }
+}
